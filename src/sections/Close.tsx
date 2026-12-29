@@ -43,11 +43,13 @@ export function Proof() {
   )
 }
 
-const L = (n: number) => `₹${Number.isInteger(n) ? n : n.toFixed(1)} lakh`
+// Business figures in USD, converted from rupees at about ₹93.5 to the dollar (December 2026)
+const KIT = 5350, RESEARCH = 16050, FIXED = 64200, DEV = 48150, TANK = RESEARCH + 16 * KIT
+const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 export function Business() {
   const [units, setUnits] = useState(9)
   const [cust, setCust] = useState(1)
-  const net = 15 + units * 5 - 60
+  const net = RESEARCH + units * KIT - FIXED
   return (
     <section id="business" className="block">
       <Fold bg="#ff9468" />
@@ -65,21 +67,21 @@ export function Business() {
       <div className="wrap" id="money" data-stops="0">
         <div className="money">
           <div><Unfold>Break-even sits at nine kits a year</Unfold>
-            <p>Each kit sells for ₹8 lakh and costs ₹3 lakh to make, leaving ₹5 lakh, or 62.5%. One research project adds ₹15 lakh. Fixed costs are ₹60 lakh a year.</p>
+            <p>Each kit sells for $8,560 and costs $3,210 to make, leaving {usd(KIT)}, or 62.5%. One research project adds {usd(RESEARCH)}. Fixed costs are {usd(FIXED)} a year.</p>
             <label className="sl" htmlFor="units"><span>Kits sold in a year</span><output htmlFor="units">{units}</output></label>
             <input id="units" type="range" min={0} max={16} value={units} onChange={(e) => setUnits(+e.target.value)} />
-            <p className="verdict" aria-live="polite">{net < 0 ? `${L(-net)} short of break-even` : net === 0 ? 'Exactly break-even' : `${L(net)} surplus`}</p>
+            <p className="verdict" aria-live="polite">{net < 0 ? `${usd(-net)} short of break-even` : net === 0 ? 'Exactly break-even' : `${usd(net)} surplus`}</p>
           </div>
-          <div className="tank" role="img" aria-label={`Contribution of ${15 + units * 5} lakh against fixed costs of 60 lakh`}>
-            <i className="rd" style={{ height: `${(15 / 95) * 100}%` }}>Research project</i>
-            {Array.from({ length: 16 }, (_, i) => <i key={i} className={`u ${i < units ? 'on' : ''}`} style={{ height: `${(5 / 95) * 100}%`, transitionDelay: `${i * 12}ms` }} />)}
-            <span style={{ bottom: `${(60 / 95) * 100}%` }}>Fixed costs, ₹60 lakh</span>
+          <div className="tank" role="img" aria-label={`Contribution of ${usd(RESEARCH + units * KIT)} against fixed costs of ${usd(FIXED)}`}>
+            <i className="rd" style={{ height: `${(RESEARCH / TANK) * 100}%` }}>Research project</i>
+            {Array.from({ length: 16 }, (_, i) => <i key={i} className={`u ${i < units ? 'on' : ''}`} style={{ height: `${(KIT / TANK) * 100}%`, transitionDelay: `${i * 12}ms` }} />)}
+            <span style={{ bottom: `${(FIXED / TANK) * 100}%` }}>Fixed costs, {usd(FIXED)}</span>
           </div>
         </div>
         <div className="scale">
-          <div><h3>Each new customer makes the research cheaper</h3><p>The first two development stages cost about ₹45 lakh, and most of that work can be reused.</p>
+          <div><h3>Each new customer makes the research cheaper</h3><p>The first two development stages cost about {usd(DEV)}, and most of that work can be reused.</p>
             <div className="seg" role="radiogroup" aria-label="Number of customers">{[1, 2, 3].map((n) => <button key={n} role="radio" aria-checked={cust === n} onClick={() => setCust(n)}>{n === 1 ? '1 customer' : `${n} customers`}</button>)}</div></div>
-          <div className="split">{Array.from({ length: cust }, (_, i) => <i key={`${cust}-${i}`}><b>{L(45 / cust)}</b>each</i>)}</div>
+          <div className="split">{Array.from({ length: cust }, (_, i) => <i key={`${cust}-${i}`}><b>{usd(DEV / cust)}</b>each</i>)}</div>
         </div>
         <ol className="rev">{REVENUE.map(([t, d], i) => <Rise as="li" key={t} delay={i * 80}><h3>{t}</h3><p>{d}</p></Rise>)}</ol>
       </div>
@@ -103,11 +105,11 @@ export function Route() {
       <Fold bg="#0d0e12" dark />
       <div className="stick over route">
         <svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"><clipPath id="sofar"><rect ref={clip} x="-20" y="0" width="0" height="560" /></clipPath><path className="tr" d="M-10 470C220 455 300 380 470 300S760 130 1010 70" /><path ref={path} className="go" clipPath="url(#sofar)" d="M-10 470C220 455 300 380 470 300S760 130 1010 70" /></svg><i ref={dot} className="ship" aria-hidden="true" />
-        <div className="head" ref={head}><h2>₹5 lakh gets us from a model to a tested prototype</h2></div>
+        <div className="head" ref={head}><h2>$5,350 gets us from a model to a tested prototype</h2></div>
         <ol>
-          <li ref={(e) => { st.current[0] = e }}><b>₹5 lakh</b><h3>Tested liner prototype</h3><p>Fabric, three mannequin sizes, pressure mapping, cyclic testing and mentoring. Funded by sponsors, competition prizes and crowdfunding.</p></li>
-          <li ref={(e) => { st.current[1] = e }}><b>₹40 lakh</b><h3>Liner and tuning system, integrated</h3><p>We’d apply to NIDHI-PRAYAS, PRISM and the IN-SPACe Seed Fund, which offers Indian space start-ups up to ₹1 crore.</p></li>
-          <li ref={(e) => { st.current[2] = e }}><b>₹5 crore</b><h3>Qualification with a suit partner, from 2030</h3><p>Tests at true suit pressure, and flammability in pure oxygen. IN-SPACe’s Technology Adoption Fund could cover up to 60%, or ₹3 crore.</p></li>
+          <li ref={(e) => { st.current[0] = e }}><b>$5,350</b><h3>Tested liner prototype</h3><p>Fabric, three mannequin sizes, pressure mapping, cyclic testing and mentoring. Funded by sponsors, competition prizes and crowdfunding.</p></li>
+          <li ref={(e) => { st.current[1] = e }}><b>$42,800</b><h3>Liner and tuning system, integrated</h3><p>We’d apply to NIDHI-PRAYAS, PRISM and the IN-SPACe Seed Fund, which offers Indian space start-ups up to about $107,000.</p></li>
+          <li ref={(e) => { st.current[2] = e }}><b>$535,000</b><h3>Qualification with a suit partner, from 2030</h3><p>Tests at true suit pressure, and flammability in pure oxygen. IN-SPACe’s Technology Adoption Fund could cover up to 60%, or about $321,000.</p></li>
         </ol>
       </div>
     </section>
