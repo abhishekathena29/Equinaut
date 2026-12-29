@@ -39,7 +39,7 @@ export class Stage {
   private rim = new THREE.DirectionalLight('#cfe0ff', 2)
   private warm = new THREE.DirectionalLight('#ff7a45', 1)
   private cur: Pose = { ...REST }
-  private hw = 1; private hh = 1; private t = 0; private px = 0; private py = 0; private snap = true; private drag = 0
+  private H = innerHeight; private hw = 1; private hh = 1; private t = 0; private px = 0; private py = 0; private snap = true; private drag = 0
   labels: HTMLElement[] = []
   knobEl: HTMLElement | null = null
 
@@ -63,7 +63,8 @@ export class Stage {
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight
+    const w = innerWidth, h = this.r.domElement.clientHeight || innerHeight
+    this.H = h
     this.r.setSize(w, h, false)
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix()
     this.hh = Math.tan((14 * Math.PI) / 180) * 13; this.hw = this.hh * this.cam.aspect
@@ -113,6 +114,7 @@ export class Stage {
         if (n === 'front') {
           const q = c.fr * (1 - e)
           p.obj.position.x += q * 2.4; p.obj.position.y -= q * q * 4.6; p.obj.position.z += Math.sin(q * Math.PI * 0.5) * 2.2
+          p.obj.visible = q < 0.97
           p.obj.rotation.set(q * 0.5, q * 0.7, -q * 0.6)
         }
       }
@@ -138,8 +140,8 @@ export class Stage {
       this.bench.spin(input.turn, input.free)
       if (this.knobEl) {
         const v = new THREE.Vector3(0, 38, 0).applyMatrix4(this.bench.knob.matrixWorld).project(this.cam)
-        this.knobEl.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2) * innerWidth}px,${((1 - v.y) / 2) * innerHeight}px)`
-        this.knobEl.style.width = this.knobEl.style.height = `${(52 * s * innerHeight) / (2 * hh)}px`
+        this.knobEl.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2) * innerWidth}px,${((1 - v.y) / 2) * this.H}px)`
+        this.knobEl.style.width = this.knobEl.style.height = `${(52 * s * this.H) / (2 * hh)}px`
       }
     }
 
@@ -182,7 +184,7 @@ export class Stage {
         el.classList.toggle('on', on)
         if (!on) return
         const v = new THREE.Vector3(...at).applyMatrix4(this.suit.parts[n].obj.matrixWorld).project(this.cam)
-        el.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px,${((1 - v.y) / 2) * innerHeight}px)`
+        el.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px,${((1 - v.y) / 2) * this.H}px)`
       })
     }
   }

@@ -3,6 +3,8 @@ import bench from '../assets/renders/bench.webp'
 import exploded from '../assets/renders/exploded.webp'
 import liner from '../assets/renders/liner.webp'
 import torso from '../assets/renders/torso.webp'
+import maliha from '../assets/team/maliha.webp'
+import mirae from '../assets/team/mirae.webp'
 import { BUYERS, PARTS, REVENUE, RISKS, SOURCES, TESTS } from '../data'
 import { ease, ramp, show, useTrack } from '../lib/scroll'
 import { Mark, PleatImage, Rise, Unfold } from '../lib/ui'
@@ -112,14 +114,35 @@ export function Route() {
   )
 }
 
+const TEAM = [
+  {
+    name: 'Maliha Ganesh', photo: maliha, role: 'Leads the problem statement, design and materials, testing, and fundraising.',
+    bio: [
+      'Hi, I’m Maliha Ganesh from Singapore American School! I grew up in Bangalore before moving to Singapore, and I’m really interested in learning about the world around me, especially topics surrounding women and inequality. I love being in curious environments, meeting new people, and exploring ideas that challenge the way I think.',
+      'Being part of Equinaut is an exciting opportunity to combine these interests and contribute to making space exploration more inclusive. Outside of school, I’m usually listening to music — I like to think I have a pretty good soundtrack for just about everything.',
+    ],
+  },
+  {
+    name: 'Mirae L’Heureux', photo: mirae, role: 'Leads the business: go-to-market, competition, route to customers and the economic model.',
+    bio: [
+      'Hi, I’m Mirae from Singapore American School! I love playing touch rugby, biking around the city at night, and running all my business ideas by my cat (who has yet to reject a pitch).',
+      'Being involved in SWE (Society of Women Engineers) at school has made me passionate about breaking barriers for women in STEM, and Equinaut is one way I can help make sure women aren’t excluded from space missions simply because their suits don’t fit.',
+    ],
+  },
+]
 export function Team({ top }: { top: () => void }) {
   return (
     <section id="team" className="block team">
       <div className="wrap" id="people" data-stops="0">
         <Unfold>Two students, one stubborn question</Unfold>
         <div className="duo">
-          <Rise as="article"><h3>Maliha Ganesh</h3><p>Leads the problem statement, design and materials, testing, and fundraising.</p></Rise>
-          <Rise as="article" delay={120}><h3>Mirae L’Heureux</h3><p>Leads the business: go-to-market, competition, route to customers and the economic model.</p></Rise>
+          {TEAM.map((t) => (
+            <article key={t.name}>
+              <PleatImage src={t.photo} ratio={5 / 6} speed={1.75} alt={`Portrait of ${t.name}`} />
+              <div className="who"><h3>{t.name}</h3><p>{t.role}</p></div>
+              <blockquote>{t.bio.map((q) => <p key={q}>{q}</p>)}</blockquote>
+            </article>
+          ))}
         </div>
         <p className="school">Both are in 11th grade at Singapore American School.</p>
         <div className="ment"><h3>With input from</h3><p><b>Dr Srimathy Kesan</b>Founder and CEO, Space Kidz India</p><p><b>Dr Brinda</b>Director, ISRO</p></div>

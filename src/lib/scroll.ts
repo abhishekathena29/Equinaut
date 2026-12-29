@@ -11,7 +11,16 @@ export const ease = (t: number) => t * t * (3 - 2 * t)
 interface Track { el: HTMLElement; cb: (p: number, enter: number) => void; top: number; h: number; last: number }
 const tracks = new Set<Track>()
 let lenis: Lenis | null = null
-export const vh = () => innerHeight
+/** Height of a pinned scene. Stays put on phones while the address bar slides in and out. */
+let pinned = innerHeight
+export const vh = () => pinned
+let sizeW = innerWidth, sizeH = innerHeight
+export function realResize() {
+  const touch = matchMedia('(pointer: coarse)').matches
+  if (touch && innerWidth === sizeW && Math.abs(innerHeight - sizeH) < 160) return false
+  sizeW = innerWidth; sizeH = innerHeight
+  return true
+}
 
 const measure = (t: Track) => { const r = t.el.getBoundingClientRect(); t.top = r.top + scrollY; t.h = r.height; t.last = NaN }
 
@@ -34,8 +43,9 @@ let cues: Cue[] = []
 export function setCues(c: Cue[]) { cues = c; refresh() }
 
 export function refresh() {
+  pinned = document.querySelector<HTMLElement>('.stick')?.offsetHeight ?? innerHeight
   tracks.forEach(measure)
-  const tall = innerWidth / innerHeight < 0.9
+  const tall = innerWidth / innerHeight <= 0.9
   let pose: Pose = { ...REST }
   input.keys = cues.map(([id, at, dy, d, m]) => {
     pose = { ...pose, ...d, ...(tall ? m : null) }

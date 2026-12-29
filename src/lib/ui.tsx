@@ -53,11 +53,13 @@ export function Rise({ children, className = '', delay = 0, as: Tag = 'div' }: {
 }
 
 /** A render cut into pleats that open flat as it scrolls into view. */
-export function PleatImage({ src, alt, caption, ratio, className = '' }: { src: string; alt: string; caption: string; ratio: number; className?: string }) {
+export function PleatImage({ src, alt, caption, ratio, className = '', speed = 1 }: { src: string; alt: string; caption?: string; ratio: number; className?: string; speed?: number }) {
   const N = 12
   const strips = useRef<HTMLDivElement>(null)
-  const ref = useTrack<HTMLElement>((_, enter) => {
+  const ref = useTrack<HTMLElement>((_, seen) => {
+    const enter = Math.min(1, seen * speed)
     const kids = strips.current!.children
+    strips.current!.classList.toggle('flat', calm || enter >= 0.86)
     for (let i = 0; i < kids.length; i++) {
       const k = calm ? 1 : ease(ramp(enter, 0.12 + (i / N) * 0.18, 0.62 + (i / N) * 0.22))
       const a = (1 - k) * 78 * (i % 2 ? 1 : -1)
@@ -68,12 +70,12 @@ export function PleatImage({ src, alt, caption, ratio, className = '' }: { src: 
   })
   return (
     <figure ref={ref} className={`pleat-img ${className}`}>
-      <div className="strips" ref={strips} role="img" aria-label={alt} style={{ aspectRatio: ratio }}>
+      <div className="strips" ref={strips} role="img" aria-label={alt} style={{ aspectRatio: ratio, '--img': `url(${src})` } as CSSProperties}>
         {Array.from({ length: N }, (_, i) => (
           <div key={i} style={{ left: `${(i / N) * 100}%`, width: `${100 / N + 0.08}%`, backgroundImage: `url(${src})`, backgroundSize: `${N * 100}% 100%`, backgroundPosition: `${(i / (N - 1)) * 100}% 0`, transformOrigin: i % 2 ? '0% 50%' : '100% 50%' }} />
         ))}
       </div>
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )
 }
